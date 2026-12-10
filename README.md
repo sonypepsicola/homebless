@@ -36,7 +36,7 @@ npm run dev:server    # только бэкенд (localhost:3000)
 
 ```bash
 PGBIN=/Applications/Postgres.app/Contents/Versions/latest/bin
-$PGBIN/initdb -D server/db/data --auth=trust
+$PGBIN/initdb -D server/db/data --auth=trust -U "$(whoami)"
 $PGBIN/pg_ctl -D server/db/data -l server/db/postgres.log start
 $PGBIN/createdb homebless
 $PGBIN/psql -d homebless -f server/schema.sql
