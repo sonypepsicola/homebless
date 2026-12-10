@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import { query } from './db.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,12 +9,22 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'homebless-api' });
+app.get('/api/health', async (req, res) => {
+  try {
+    await query('SELECT 1');
+    res.json({ status: 'ok', service: 'homebless-api', db: 'connected' });
+  } catch {
+    res.status(500).json({ status: 'error', service: 'homebless-api', db: 'disconnected' });
+  }
 });
 
-app.get('/api/products', (req, res) => {
-  res.json([]);
+app.get('/api/products', async (req, res) => {
+  try {
+    const { rows } = await query('SELECT * FROM products ORDER BY id');
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Ошибка базы данных' });
+  }
 });
 
 app.use((req, res) => {
