@@ -1,12 +1,13 @@
 :root {
-  --paper: #cfcbc2;
-  --paper-light: #e4e1d7;
-  --ink: #211f1a;
-  --ink-soft: #5c574e;
-  --khaki: #6e6555;
-  --denim: #71808d;
-  --rust: #7a5c3e;
-  --line: rgba(33, 31, 26, 0.55);
+  --paper: #b8b4bd;
+  --paper-light: #cfccd4;
+  --ink: #3a332d;
+  --ink-soft: #6b6560;
+  --khaki: #7a7268;
+  --denim: #6e7480;
+  --rust: #6e5544;
+  --line: rgba(58, 51, 45, 0.55);
+  --panel: rgba(233, 230, 236, 0.9);
   --typewriter: 'American Typewriter', 'Courier New', Courier, monospace;
 }
 
@@ -22,10 +23,8 @@ body {
   margin: 0;
   color: var(--ink);
   font-family: var(--typewriter);
-  background-color: #a39c92;
-  background-image: url('/images/bg-concrete.JPG');
-  background-size: cover;
-  background-position: center top;
+  background-color: var(--paper);
+  background-image: linear-gradient(180deg, #bab6c0 0%, #a8a3a8 45%, #8b827a 100%);
   background-attachment: fixed;
 }
 
@@ -46,7 +45,7 @@ body {
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1rem 4vw;
-  background: rgba(214, 210, 202, 0.94);
+  background: rgba(196, 192, 200, 0.94);
   backdrop-filter: blur(6px);
   border-bottom: 1.5px dashed var(--line);
 }
@@ -63,7 +62,7 @@ body {
   padding: 0.45rem 0.9rem;
   border: 2px solid var(--ink);
   border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
-  text-shadow: 1.5px 1px 0 rgba(33, 31, 26, 0.28);
+  text-shadow: 1.5px 1px 0 rgba(58, 51, 45, 0.28);
   transform: rotate(-1.2deg);
   transition: transform 0.2s ease;
 }
@@ -155,7 +154,7 @@ body {
   font-size: 0.82rem;
   color: var(--ink-soft);
   letter-spacing: 0.06em;
-  background: rgba(228, 224, 216, 0.78);
+  background: rgba(233, 230, 236, 0.8);
   padding: 0.15rem 0.55rem;
 }
 
@@ -225,11 +224,11 @@ body {
 
 .card:hover {
   transform: rotate(0deg) translateY(-5px);
-  box-shadow: 7px 9px 0 rgba(33, 31, 26, 0.16);
+  box-shadow: 7px 9px 0 rgba(58, 51, 45, 0.16);
 }
 
 .card__photo {
-  border-bottom: 1.5px dashed rgba(33, 31, 26, 0.4);
+  border-bottom: 1.5px dashed rgba(58, 51, 45, 0.4);
 }
 
 .garment {
@@ -298,8 +297,8 @@ body {
 .about__text {
   max-width: 46rem;
   margin: 0 auto;
-  background: rgba(233, 228, 218, 0.86);
-  border: 1px solid rgba(33, 31, 26, 0.22);
+  background: var(--panel);
+  border: 1px solid rgba(58, 51, 45, 0.22);
   padding: 2.6rem 3rem 2.2rem;
 }
 
@@ -421,7 +420,7 @@ body {
 }
 
 .counter button:hover {
-  background: rgba(33, 31, 26, 0.12);
+  background: rgba(58, 51, 45, 0.12);
 }
 
 .counter span {
@@ -456,8 +455,8 @@ body {
 }
 
 .product__info {
-  background: rgba(233, 228, 218, 0.86);
-  border: 1px solid rgba(33, 31, 26, 0.22);
+  background: var(--panel);
+  border: 1px solid rgba(58, 51, 45, 0.22);
   padding: 2.4rem 2.6rem 2.4rem;
 }
 
@@ -520,8 +519,8 @@ body {
 }
 
 .cart__panel {
-  background: rgba(233, 228, 218, 0.86);
-  border: 1px solid rgba(33, 31, 26, 0.22);
+  background: var(--panel);
+  border: 1px solid rgba(58, 51, 45, 0.22);
   padding: 3rem 2.6rem;
   max-width: 34rem;
   margin: 0 auto;
@@ -554,8 +553,8 @@ body {
   list-style: none;
   margin: 0 0 2rem;
   padding: 0;
-  background: rgba(233, 228, 218, 0.86);
-  border: 1px solid rgba(33, 31, 26, 0.22);
+  background: var(--panel);
+  border: 1px solid rgba(58, 51, 45, 0.22);
 }
 
 .cart__item {
@@ -564,7 +563,7 @@ body {
   gap: 1.4rem;
   align-items: center;
   padding: 1rem 1.4rem;
-  border-bottom: 1.5px dashed rgba(33, 31, 26, 0.35);
+  border-bottom: 1.5px dashed rgba(58, 51, 45, 0.35);
 }
 
 .cart__item:last-child {
@@ -573,7 +572,7 @@ body {
 
 .cart__thumb {
   width: 72px;
-  border: 1px solid rgba(33, 31, 26, 0.3);
+  border: 1px solid rgba(58, 51, 45, 0.3);
   line-height: 0;
 }
 
@@ -627,8 +626,8 @@ body {
   gap: 1rem;
   max-width: 26rem;
   margin: 0 0 1.8rem auto;
-  background: rgba(233, 228, 218, 0.86);
-  border: 1px solid rgba(33, 31, 26, 0.22);
+  background: var(--panel);
+  border: 1px solid rgba(58, 51, 45, 0.22);
   padding: 1rem 1.4rem;
   font-size: 1.05rem;
   font-weight: 700;
