@@ -516,11 +516,11 @@ function App() {
             </div>
             <p className="modal__hint">размер можно не выбирать</p>
             <div className="modal__actions">
-              <button type="button" className="btn btn--stamp" onClick={confirmModal}>
-                Добавить в корзину
-              </button>
               <button type="button" className="btn btn--stamp modal__cancel" onClick={closeModal}>
                 Отмена
+              </button>
+              <button type="button" className="btn btn--stamp btn--filled" onClick={confirmModal}>
+                Добавить в корзину
               </button>
             </div>
           </div>

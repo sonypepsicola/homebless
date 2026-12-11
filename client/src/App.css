@@ -731,6 +731,17 @@ body {
   color: #e9e6ec;
 }
 
+.btn--filled {
+  background: var(--ink);
+  color: #e9e6ec;
+}
+
+.btn--filled:hover {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #e9e6ec;
+}
+
 /* ---------- адаптив ---------- */
 
 @media (max-width: 1080px) {
