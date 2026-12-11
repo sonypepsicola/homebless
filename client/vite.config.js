@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
+    allowedHosts: ['homebless.localhost'],
     proxy: {
       '/api': {
         target: 'http://localhost:3000',
