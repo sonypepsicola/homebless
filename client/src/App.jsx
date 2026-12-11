@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import './App.css'
 
+const SIZES = ['S', 'M', 'L', 'XL']
+
 const products = [
-  { id: 1, name: 'Куртка «рабочая»', price: 12900, bg: '#e8e5dc', garment: 'jacket-cream', w1: '#e2dbc8', w2: '#c6bca2' },
-  { id: 2, name: 'Худи «молния»', price: 9900, bg: '#e2dfd6', garment: 'zip', w1: '#54524c', w2: '#37352f' },
-  { id: 3, name: 'Худи «пуговицы»', price: 10400, bg: '#e6e3da', garment: 'button', w1: '#403e38', w2: '#2c2a25' },
-  { id: 4, name: 'Футболка «белая»', price: 3900, bg: '#eae7de', garment: 'tee', w1: '#f2f0e9', w2: '#ddd9cc' },
-  { id: 5, name: 'Джинсы «рваные»', price: 8900, bg: '#e4e1d8', garment: 'jeans-ripped', w1: '#b3c0ca', w2: '#8b9aa6' },
-  { id: 6, name: 'Джинсы «тёмные»', price: 8400, bg: '#e8e5dc', garment: 'jeans-dark', w1: '#4a525b', w2: '#353c44' },
-  { id: 7, name: 'Куртка «холст»', price: 13400, bg: '#e2dfd6', garment: 'jacket-grey', w1: '#63615a', w2: '#494741' },
-  { id: 8, name: 'Брюки «бетон»', price: 7400, bg: '#e6e3da', garment: 'pants-grey', w1: '#57554f', w2: '#403e38' },
+  { id: 1, name: 'Куртка «рабочая»', price: 12900, bg: '#e8e5dc', garment: 'jacket-cream', w1: '#e2dbc8', w2: '#c6bca2', desc: 'ХЛОПКОВЫЙ ХОЛСТ 340 ГР, ЭФФЕКТ СОСТАРЕННОСТИ, ЛАТКИ НА ЛОКТЯХ' },
+  { id: 2, name: 'Худи «молния»', price: 9900, bg: '#e2dfd6', garment: 'zip', w1: '#54524c', w2: '#37352f', desc: '100% ХЛОПОК, ПЛОТНЫЙ ФУТЕР С НАЧЁСОМ, МОЛНИЯ YKK' },
+  { id: 3, name: 'Худи «пуговицы»', price: 10400, bg: '#e6e3da', garment: 'button', w1: '#403e38', w2: '#2c2a25', desc: 'ФУТЕР 400 ГР, ПУГОВИЦЫ НА ЛОСКУТЕ, ОВЕРСАЙЗ' },
+  { id: 4, name: 'Футболка «белая»', price: 3900, bg: '#eae7de', garment: 'tee', w1: '#f2f0e9', w2: '#ddd9cc', desc: '100% ХЛОПОК, 220 ГР, ГРУДНОЙ ШТАМП HB' },
+  { id: 5, name: 'Джинсы «рваные»', price: 8900, bg: '#e4e1d8', garment: 'jeans-ripped', w1: '#b3c0ca', w2: '#8b9aa6', desc: 'ДЕНИМ 13 УНЦИЙ, РВАНЫЙ КРАЙ, ПОСАДКА БАГГИ' },
+  { id: 6, name: 'Джинсы «тёмные»', price: 8400, bg: '#e8e5dc', garment: 'jeans-dark', w1: '#4a525b', w2: '#353c44', desc: 'ДЕНИМ 13 УНЦИЙ, ТЁМНАЯ ВОДА, ПРЯМАЯ ШТАНИНА' },
+  { id: 7, name: 'Куртка «холст»', price: 13400, bg: '#e2dfd6', garment: 'jacket-grey', w1: '#63615a', w2: '#494741', desc: 'СМЕСОВЫЙ ХОЛСТ, ВОЩЕНИЕ, КАРМАНЫ С КЛАПАНАМИ' },
+  { id: 8, name: 'Брюки «бетон»', price: 7400, bg: '#e6e3da', garment: 'pants-grey', w1: '#57554f', w2: '#403e38', desc: 'ХЛОПОК С ЭЛАСТАНОМ, БАХРОМА НА ПОДОЛЕ' },
 ]
 
 const formatPrice = (value) => `${value.toLocaleString('ru-RU')} ₽`
@@ -171,16 +173,102 @@ function Garment({ kind, stitch, wash }) {
 }
 
 function App() {
-  const [cartCount, setCartCount] = useState(0)
+  const [screen, setScreen] = useState('catalog')
+  const [productId, setProductId] = useState(null)
+  const [size, setSize] = useState('')
+  const [cart, setCart] = useState({})
+  const [ordered, setOrdered] = useState(false)
+
+  const cartCount = Object.values(cart).reduce((sum, item) => sum + item.qty, 0)
+  const cartTotal = Object.entries(cart).reduce((sum, [id, item]) => {
+    const product = products.find((p) => p.id === Number(id))
+    return sum + (product ? product.price * item.qty : 0)
+  }, 0)
+
+  const openProduct = (id) => {
+    setProductId(id)
+    setSize('')
+    setScreen('product')
+  }
+
+  const openCart = () => {
+    setOrdered(false)
+    setScreen('cart')
+  }
+
+  const goAbout = () => {
+    setScreen('catalog')
+    setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }), 60)
+  }
+
+  const addToCart = (id, chosenSize = '') => {
+    setCart((current) => ({
+      ...current,
+      [id]: {
+        qty: (current[id]?.qty || 0) + 1,
+        size: chosenSize || current[id]?.size || '',
+      },
+    }))
+  }
+
+  const changeQty = (id, delta) => {
+    setCart((current) => {
+      const item = current[id]
+      if (!item) return current
+      const qty = item.qty + delta
+      if (qty <= 0) {
+        const rest = { ...current }
+        delete rest[id]
+        return rest
+      }
+      return { ...current, [id]: { ...item, qty } }
+    })
+  }
+
+  const removeItem = (id) => {
+    setCart((current) => {
+      const rest = { ...current }
+      delete rest[id]
+      return rest
+    })
+  }
+
+  const checkout = () => {
+    setOrdered(true)
+    setCart({})
+  }
+
+  const product = products.find((p) => p.id === productId)
 
   return (
     <div className="page">
       <header className="header">
-        <a className="stamp-logo" href="#">homebless</a>
+        <a
+          className="stamp-logo"
+          href="#"
+          onClick={(e) => {
+            e.preventDefault()
+            setScreen('catalog')
+            window.scrollTo({ top: 0 })
+          }}
+        >
+          homebless
+        </a>
         <nav className="nav">
-          <a href="#catalog">Каталог</a>
-          <a href="#about">О бренде</a>
-          <a href="#cart" className="nav__cart">
+          <a
+            href="#catalog"
+            onClick={(e) => {
+              e.preventDefault()
+              setScreen('catalog')
+              window.scrollTo({ top: 0 })
+            }}
+          >
+            Каталог
+          </a>
+          <a href="#about" onClick={(e) => { e.preventDefault(); goAbout() }}>
+            О бренде
+          </a>
+          <a href="#cart" className="nav__cart" onClick={(e) => { e.preventDefault(); openCart() }}>
             Корзина
             {cartCount > 0 && <span className="nav__badge">{cartCount}</span>}
           </a>
@@ -188,56 +276,181 @@ function App() {
       </header>
 
       <main className="main">
-        <section className="catalog" id="catalog">
-          <div className="section-head">
-            <h1>Каталог</h1>
-            <span className="section-note">осень–зима 2026 · {products.length} позиций · выстирано, залатано, честно</span>
-          </div>
-          <RoughLine />
-
-          <div className="grid">
-            {products.map((product, index) => (
-              <article className={`card torn torn--${(index % 3) + 1}`} key={product.id}>
-                <div className="card__photo">
-                  <GarmentPhoto kind={product.garment} bg={product.bg} w1={product.w1} w2={product.w2} />
-                </div>
-                <div className="card__meta">
-                  <h2>{product.name}</h2>
-                  <div className="card__row">
-                    <span className="card__price">{formatPrice(product.price)}</span>
-                    <button
-                      type="button"
-                      className="btn btn--stamp"
-                      onClick={() => setCartCount((count) => count + 1)}
-                    >
-                      В корзину
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="about" id="about">
-          <div className="about__text">
-            <h2 className="about__title">О бренде</h2>
+        {screen === 'catalog' && (
+          <section className="catalog" id="catalog">
+            <div className="section-head">
+              <h1>Каталог</h1>
+              <span className="section-note">осень–зима 2026 · {products.length} позиций · выстирано, залатано, честно</span>
+            </div>
             <RoughLine />
-            <p>
-              homebless — гендерно-нейтральная одежда из Новосибирска. Рабочие
-              куртки, худи на молнии, рваные джинсы: вещи, которые выглядят так,
-              будто с тобой давно. Состаренность — не приём, а естественный
-              след времени: мы просто не прячем её.
-            </p>
-            <p>
-              Никаких распродаж и предзаказов: товар появляется по факту
-              готовности и стоит столько, сколько стоит. Многослойность,
-              оверсайз, тёплая грязная палитра — гардероб собирается как архив,
-              а не как капсула сезона.
-            </p>
-            <p className="about__sign">— homebless, 2026</p>
-          </div>
-        </section>
+
+            <div className="grid">
+              {products.map((item, index) => {
+                const qty = cart[item.id]?.qty || 0
+                return (
+                  <article className={`card torn torn--${(index % 3) + 1}`} key={item.id}>
+                    <div
+                      className="card__photo"
+                      onClick={() => openProduct(item.id)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => e.key === 'Enter' && openProduct(item.id)}
+                    >
+                      <GarmentPhoto kind={item.garment} bg={item.bg} w1={item.w1} w2={item.w2} />
+                    </div>
+                    <div className="card__meta">
+                      <h2
+                        onClick={() => openProduct(item.id)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => e.key === 'Enter' && openProduct(item.id)}
+                      >
+                        {item.name}
+                      </h2>
+                      <div className="card__row">
+                        <span className="card__price">{formatPrice(item.price)}</span>
+                        {qty === 0 ? (
+                          <button
+                            type="button"
+                            className="btn btn--stamp"
+                            onClick={() => addToCart(item.id)}
+                          >
+                            В корзину
+                          </button>
+                        ) : (
+                          <div className="counter">
+                            <button type="button" aria-label="Убавить" onClick={() => changeQty(item.id, -1)}>−</button>
+                            <span>{qty}</span>
+                            <button type="button" aria-label="Прибавить" onClick={() => changeQty(item.id, 1)}>+</button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {screen === 'product' && product && (
+          <section className="product">
+            <button type="button" className="btn btn--stamp product__back" onClick={() => setScreen('catalog')}>
+              ← Назад в каталог
+            </button>
+            <div className="product__grid">
+              <div className="product__photo torn torn--2">
+                <GarmentPhoto kind={product.garment} bg={product.bg} w1={product.w1} w2={product.w2} />
+              </div>
+              <div className="product__info">
+                <h1>{product.name}</h1>
+                <RoughLine />
+                <p className="product__price">{formatPrice(product.price)}</p>
+                <p className="product__desc">{product.desc}</p>
+                <label className="product__field">
+                  Размер
+                  <select value={size} onChange={(e) => setSize(e.target.value)}>
+                    <option value="">выбрать…</option>
+                    {SIZES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="btn btn--stamp product__add"
+                  onClick={() => addToCart(product.id, size)}
+                >
+                  Добавить в корзину
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {screen === 'cart' && (
+          <section className="cart">
+            <div className="section-head">
+              <h1>Корзина</h1>
+            </div>
+            <RoughLine />
+
+            {ordered ? (
+              <div className="cart__panel">
+                <p className="cart__done">Заказ оформлен!</p>
+                <p className="cart__done-sub">мы свяжемся для подтверждения · спасибо, что носишь homebless</p>
+                <button type="button" className="btn btn--stamp" onClick={() => setScreen('catalog')}>
+                  Перейти в каталог
+                </button>
+              </div>
+            ) : Object.keys(cart).length === 0 ? (
+              <div className="cart__panel">
+                <p className="cart__empty">Корзина пуста</p>
+                <button type="button" className="btn btn--stamp" onClick={() => setScreen('catalog')}>
+                  Перейти в каталог
+                </button>
+              </div>
+            ) : (
+              <>
+                <ul className="cart__list">
+                  {Object.entries(cart).map(([id, item]) => {
+                    const itemProduct = products.find((p) => p.id === Number(id))
+                    if (!itemProduct) return null
+                    return (
+                      <li className="cart__item" key={id}>
+                        <div className="cart__thumb">
+                          <GarmentPhoto kind={itemProduct.garment} bg={itemProduct.bg} w1={itemProduct.w1} w2={itemProduct.w2} />
+                        </div>
+                        <div className="cart__info">
+                          <span className="cart__name">{itemProduct.name}</span>
+                          {item.size && <span className="cart__size">размер: {item.size}</span>}
+                        </div>
+                        <div className="counter">
+                          <button type="button" aria-label="Убавить" onClick={() => changeQty(Number(id), -1)}>−</button>
+                          <span>{item.qty}</span>
+                          <button type="button" aria-label="Прибавить" onClick={() => changeQty(Number(id), 1)}>+</button>
+                        </div>
+                        <span className="cart__price">{formatPrice(itemProduct.price * item.qty)}</span>
+                        <button type="button" className="cart__remove" onClick={() => removeItem(Number(id))}>
+                          Удалить
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+                <div className="cart__total">
+                  <span>ИТОГО:</span>
+                  <span>{formatPrice(cartTotal)}</span>
+                </div>
+                <button type="button" className="btn btn--stamp cart__checkout" onClick={checkout}>
+                  Оформить заказ
+                </button>
+              </>
+            )}
+          </section>
+        )}
+
+        {screen === 'catalog' && (
+          <section className="about" id="about">
+            <div className="about__text">
+              <h2 className="about__title">О бренде</h2>
+              <RoughLine />
+              <p>
+                homebless — гендерно-нейтральная одежда из Новосибирска. Рабочие
+                куртки, худи на молнии, рваные джинсы: вещи, которые выглядят так,
+                будто с тобой давно. Состаренность — не приём, а естественный
+                след времени: мы просто не прячем её.
+              </p>
+              <p>
+                Никаких распродаж и предзаказов: товар появляется по факту
+                готовности и стоит столько, сколько стоит. Многослойность,
+                оверсайз, тёплая грязная палитра — гардероб собирается как архив,
+                а не как капсула сезона.
+              </p>
+              <p className="about__sign">— homebless, 2026</p>
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="footer">
@@ -260,9 +473,9 @@ function App() {
           </div>
           <div className="footer__col">
             <h3>меню</h3>
-            <a href="#catalog">каталог</a>
-            <a href="#about">о бренде</a>
-            <a href="#cart">корзина</a>
+            <a href="#catalog" onClick={(e) => { e.preventDefault(); setScreen('catalog'); window.scrollTo({ top: 0 }) }}>каталог</a>
+            <a href="#about" onClick={(e) => { e.preventDefault(); goAbout() }}>о бренде</a>
+            <a href="#cart" onClick={(e) => { e.preventDefault(); openCart() }}>корзина</a>
           </div>
         </div>
         <div className="footer__line">
