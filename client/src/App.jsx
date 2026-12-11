@@ -178,6 +178,8 @@ function App() {
   const [size, setSize] = useState('')
   const [cart, setCart] = useState({})
   const [ordered, setOrdered] = useState(false)
+  const [modalProductId, setModalProductId] = useState(null)
+  const [modalSize, setModalSize] = useState('')
 
   const cartCount = Object.values(cart).reduce((sum, item) => sum + item.qty, 0)
   const cartTotal = Object.entries(cart).reduce((sum, [id, item]) => {
@@ -239,6 +241,17 @@ function App() {
   }
 
   const product = products.find((p) => p.id === productId)
+  const modalProduct = products.find((p) => p.id === modalProductId)
+
+  const closeModal = () => {
+    setModalProductId(null)
+    setModalSize('')
+  }
+
+  const confirmModal = () => {
+    if (modalProductId) addToCart(modalProductId, modalSize)
+    closeModal()
+  }
 
   return (
     <div className="page">
@@ -313,7 +326,7 @@ function App() {
                           <button
                             type="button"
                             className="btn btn--stamp"
-                            onClick={() => addToCart(item.id)}
+                            onClick={() => setModalProductId(item.id)}
                           >
                             В корзину
                           </button>
@@ -483,6 +496,36 @@ function App() {
           <span>цены в рублях · доставка по россии</span>
         </div>
       </footer>
+
+      {modalProduct && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h2 className="modal__title">Выбор размера</h2>
+            <p className="modal__product">{modalProduct.name}</p>
+            <div className="modal__sizes">
+              {SIZES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={modalSize === s ? 'size-btn size-btn--active' : 'size-btn'}
+                  onClick={() => setModalSize(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            <p className="modal__hint">размер можно не выбирать</p>
+            <div className="modal__actions">
+              <button type="button" className="btn btn--stamp" onClick={confirmModal}>
+                Добавить в корзину
+              </button>
+              <button type="button" className="btn btn--stamp modal__cancel" onClick={closeModal}>
+                Отмена
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -641,6 +641,96 @@ body {
   padding: 0.85rem 1.8rem;
 }
 
+/* ---------- модальное окно выбора размера ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(42, 37, 33, 0.55);
+}
+
+.modal {
+  width: 100%;
+  max-width: 26rem;
+  background: rgba(233, 230, 236, 0.97);
+  border: 1.5px solid #3a332d;
+  padding: 2.2rem 2.4rem 2rem;
+  text-align: center;
+}
+
+.modal__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  margin: 0 0 0.5rem;
+}
+
+.modal__product {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin: 0 0 1.4rem;
+}
+
+.modal__sizes {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+}
+
+.size-btn {
+  font-family: var(--typewriter);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  width: 3rem;
+  height: 2.6rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.size-btn:hover {
+  background: rgba(58, 51, 45, 0.12);
+}
+
+.size-btn--active {
+  background: var(--ink);
+  color: #e9e6ec;
+}
+
+.modal__hint {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  font-style: italic;
+  margin: 0 0 1.6rem;
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.modal__cancel {
+  background: transparent;
+  color: var(--ink);
+}
+
+.modal__cancel:hover {
+  background: var(--ink);
+  color: #e9e6ec;
+}
+
 /* ---------- адаптив ---------- */
 
 @media (max-width: 1080px) {
