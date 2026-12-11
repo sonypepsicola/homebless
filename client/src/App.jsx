@@ -12,13 +12,6 @@ const products = [
   { id: 8, name: 'Брюки «бетон»', price: 7400, bg: '#e6e3da', garment: 'pants-grey', w1: '#57554f', w2: '#403e38' },
 ]
 
-const looks = [
-  { src: '/images/look-jacket-cream.JPG', cap: 'куртка «рабочая» · слой 1' },
-  { src: '/images/look-street.JPG', cap: 'худи «молния» + джинсы «рваные»' },
-  { src: '/images/look-jacket-grey.JPG', cap: 'куртка «холст» · город' },
-  { src: '/images/look-shoes.JPG', cap: 'брюки «бетон» · деталь' },
-]
-
 const formatPrice = (value) => `${value.toLocaleString('ru-RU')} ₽`
 
 function RoughLine({ light = false }) {
@@ -177,37 +170,6 @@ function Garment({ kind, stitch, wash }) {
   }
 }
 
-/* макро-текстура выстиранного трикотажа для блока «О бренде» */
-function FabricMacro() {
-  return (
-    <svg viewBox="0 0 800 620" className="fabric" aria-hidden="true">
-      <defs>
-        <pattern id="weave" width="16" height="16" patternUnits="userSpaceOnUse">
-          <rect width="16" height="16" fill="#45433e" />
-          <rect width="16" height="7" y="0" fill="#4f4d47" />
-          <rect width="7" height="8" x="0" y="8" fill="#3b3935" />
-          <rect width="8" height="8" x="8" y="8" fill="#494741" />
-        </pattern>
-        <filter id="warp">
-          <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="34" />
-        </filter>
-        <filter id="fuzz">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-      </defs>
-      <g filter="url(#warp)">
-        <rect width="800" height="620" fill="url(#weave)" />
-        <path d="M110 150 q 90 10 170 -6" stroke="#31302c" strokeWidth="9" fill="none" opacity="0.5" />
-        <path d="M420 420 q 110 -12 210 4" stroke="#31302c" strokeWidth="7" fill="none" opacity="0.4" />
-        <path d="M180 520 q 80 8 150 -4" stroke="#5a584f" strokeWidth="6" fill="none" opacity="0.5" />
-      </g>
-      <rect width="800" height="620" filter="url(#fuzz)" opacity="0.18" />
-    </svg>
-  )
-}
-
 function App() {
   const [cartCount, setCartCount] = useState(0)
 
@@ -257,28 +219,7 @@ function App() {
           </div>
         </section>
 
-        <section className="lookbook">
-          <div className="section-head">
-            <h2>Атмосфера</h2>
-            <span className="section-note">архив образов · плёнка и флеш · новосибирск</span>
-          </div>
-          <RoughLine />
-          <div className="lookbook__row">
-            {looks.map((look, index) => (
-              <figure className={`look torn torn--${(index % 3) + 1}`} key={look.src}>
-                <img src={look.src} alt={look.cap} loading="lazy" />
-                <figcaption>{look.cap}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <p className="lookbook__note">фото — референсы настроения, в продакшене заменим на собственную съёмку</p>
-        </section>
-
         <section className="about" id="about">
-          <div className="about__media torn torn--2">
-            <FabricMacro />
-            <span className="about__caption">фактура · хлопок 400 гр, стирка с камнями</span>
-          </div>
           <div className="about__text">
             <h2 className="about__title">О бренде</h2>
             <RoughLine />
