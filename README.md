@@ -1,92 +1,63 @@
 # homebless
 
-Сайт бренда одежды homebless: гендерно-нейтральная одежда в эстетике честной небрежности.
+Сайт бренда одежды homebless: гендерно-нейтральная одежда в эстетике честной небрежности. Проект производственной практики по ПМ.02 «Осуществление интеграции программных модулей».
 
-## Стек
+## Архитектура и модули
 
-- **Фронтенд** — React + Vite (`client/`), dev-сервер на http://localhost:5173
-- **Бэкенд** — Node.js + Express (`server/`), API на http://localhost:3000
-- **База данных** — PostgreSQL (Postgres.app), кластер с данными проекта в `server/db/data/`
-- Vite проксирует запросы `/api/*` на бэкенд, поэтому фронт обращается к API по относительному пути `/api`
+- **Клиент** (`client/`) — React 19 + Vite (SPA без перезагрузки):
+  - `src/Garments.jsx` — визуальные компоненты товаров;
+  - `src/screens/Shop.jsx` — каталог, карточка товара, корзина, модальное окно размера;
+  - `src/screens/Checkout.jsx` — форма заявки с валидацией, экран оплаты, подтверждение;
+  - `src/screens/Auth.jsx` — вход по email/паролю;
+  - `src/screens/Admin.jsx` — админ-панель (заказы, статусы, цены, остатки, статистика);
+  - `src/api.js` — единый клиент REST API.
+- **Сервер** (`server/`) — Node.js + Express:
+  - `routes/products.js` — модуль каталога (данные из PostgreSQL);
+  - `routes/orders.js` — модуль формы заявки и заказов (серверная валидация, транзакция записи в БД, списание остатка);
+  - `routes/auth.js` + `auth.js` — модуль авторизации (JWT в httpOnly-cookie, bcryptjs, роли `user`/`admin`);
+  - `routes/payments.js` — модуль оплаты и обработки заказов (эмулятор платёжного шлюза, алгоритм Луна);
+  - `routes/admin.js` — модуль админ-панели (доступен только роли `admin`);
+  - `errors.js` — единый формат ошибок `{ error: { code, message, fields? } }`.
+- **БД** — PostgreSQL 19 (`server/db/data/`), схема в `server/schema.sql`, заполнение в `server/seed.js`.
 
-## Требования
+## Схема БД
 
-- Node.js LTS (через [nvm](https://github.com/nvm-sh/nvm): `nvm install --lts`)
-- PostgreSQL из [Postgres.app](https://postgresapp.com) (бинарники: `/Applications/Postgres.app/Contents/Versions/latest/bin`)
+- `products` (id, name, price, category, description, sizes[], stock)
+- `users` (id, email unique, password_hash, role)
+- `orders` (id, customer_name, phone, email, address, status, payment_status, total_amount)
+- `order_items` (id, order_id → orders, product_id → products, size, qty, price)
+- `payments` (id, order_id → orders, provider, status, amount, card_last4)
+
+Индексы: `orders(email)`, `orders(status)`, `order_items(order_id)`, `users(email)`.
 
 ## Запуск
 
-```bash
-npm run install:all   # установить зависимости (первый раз)
-npm run dev           # запустить фронтенд и бэкенд одной командой
-```
-
-Сайт открывается по локальному адресу **http://homebless.localhost:5173** (браузеры на Chromium резолвят `*.localhost` в 127.0.0.1 автоматически; классический адрес http://localhost:5173 тоже работает).
-
-Отдельно, если нужно:
+Требования: Node.js LTS, PostgreSQL (Postgres.app).
 
 ```bash
-npm run dev:client    # только фронтенд (localhost:5173)
-npm run dev:server    # только бэкенд (localhost:3000)
+npm run install:all    # установить зависимости
+npm run db:migrate     # применить схему БД
+npm run db:seed        # заполнить товары и создать админа
+npm run dev            # фронтенд (http://homebless.localhost:5173) + API (http://localhost:3000)
 ```
 
-## База данных
+Учётная запись администратора: `admin@homebless.ru` / `homebless2026`.
 
-Проект использует локальный кластер PostgreSQL, данные которого лежат в `server/db/data/` (в git не попадают).
+## Тестирование интеграции
 
-Первичная инициализация (уже выполнена при настройке, приведено для справки):
+При запущенном сервере:
 
 ```bash
-PGBIN=/Applications/Postgres.app/Contents/Versions/latest/bin
-$PGBIN/initdb -D server/db/data --auth=trust -U "$(whoami)"
-$PGBIN/pg_ctl -D server/db/data -l server/db/postgres.log start
-$PGBIN/createdb homebless
-$PGBIN/psql -d homebless -f server/schema.sql
+npm run test:integration   # 15 сквозных проверок модулей
 ```
 
-Управление кластером:
+Покрываемые сценарии: каталог из БД, валидация заявки (400), транзакция заказа и списание остатка, защита админки (401/403), вход/профиль, валидация карты (400), тестовый отказ платежа (402), успешная оплата, отображение заказа в админке, смена статуса, правка остатка, статистика.
 
-```bash
-$PGBIN/pg_ctl -D server/db/data -l server/db/postgres.log start   # запустить
-$PGBIN/pg_ctl -D server/db/data stop                               # остановить
-```
+Тестовые карты: `4242 4242 4242 4242` — успех, `4000 0000 0000 0002` — отказ.
 
-Строка подключения задаётся в `server/.env` (образец — `server/.env.example`): `postgresql://localhost:5432/homebless`.
+## Документация
 
-Проверка API: http://localhost:3000/api/health должен вернуть `{ "status": "ok", "service": "homebless-api", "db": "connected" }`.
-
-## Структура
-
-```
-site/
-├── client/        # React-приложение (Vite)
-│   └── src/
-│       └── App.jsx   # главная страница-заготовка
-├── server/        # Express API
-│   ├── index.js      # маршруты /api/*
-│   ├── db.js         # подключение к PostgreSQL (pg)
-│   ├── schema.sql    # схема БД
-│   └── db/           # данные кластера PostgreSQL (в git не попадают)
-├── package.json   # корневые скрипты (npm run dev)
-└── README.md
-```
-
-## API
-
-| Метод | Путь            | Описание                                  |
-| ----- | --------------- | ----------------------------------------- |
-| GET   | `/api/health`   | Проверка API и соединения с БД            |
-| GET   | `/api/products` | Список товаров из таблицы `products`      |
-
-## Таблицы БД
-
-**products** — товары каталога:
-
-| Поле        | Тип         | Описание                  |
-| ----------- | ----------- | ------------------------- |
-| id          | SERIAL, PK  | Идентификатор             |
-| name        | VARCHAR(200)| Название (обязательно)    |
-| price       | NUMERIC(10,2)| Цена в рублях (обязательно, ≥ 0) |
-| category    | VARCHAR(100)| Категория                 |
-| description | TEXT        | Описание                  |
-| created_at  | TIMESTAMP   | Дата добавления           |
+- `docs/modules.md` — состав модулей и зоны ответственности
+- `docs/integration.md` — схема связей и форматы обмена
+- `docs/api-examples.json` — примеры реальных JSON-ответов модулей
+- `docs/testing.md` — результаты сквозного и нефункционального тестирования

@@ -742,6 +742,194 @@ body {
   color: #e9e6ec;
 }
 
+/* ---------- панели, формы, админ-панель ---------- */
+
+.panel {
+  background: var(--panel);
+  border: 1px solid rgba(58, 51, 45, 0.22);
+  padding: 2rem 2.4rem;
+}
+
+.panel__title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 0 0 1.2rem;
+}
+
+.panel__hint {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin: 0 0 1.2rem;
+}
+
+.checkout,
+.admin {
+  padding-bottom: 5rem;
+}
+
+.checkout__grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form--narrow {
+  max-width: 32rem;
+}
+
+.form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.form__field input,
+.admin__table input,
+.admin__table select {
+  font-family: var(--typewriter);
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: #f4f2f5;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  padding: 0.55rem 0.75rem;
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.form__error {
+  color: #8c3526;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.form__message {
+  color: var(--rust);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+}
+
+.summary {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed rgba(58, 51, 45, 0.3);
+  font-size: 0.85rem;
+}
+
+.summary--col li {
+  display: block;
+}
+
+.summary__total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.admin__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.admin__stats .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stat__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.stat__value {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.admin__subtitle {
+  font-size: 1rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin: 2rem 0 1rem;
+}
+
+.admin__table-wrap {
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid rgba(58, 51, 45, 0.22);
+}
+
+.admin__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.admin__table th,
+.admin__table td {
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px dashed rgba(58, 51, 45, 0.3);
+  vertical-align: middle;
+}
+
+.admin__table th {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  color: var(--rust);
+}
+
+.admin__table input {
+  width: 7rem;
+}
+
+.screen-note {
+  padding: 3rem 0;
+  font-size: 1rem;
+}
+
 /* ---------- адаптив ---------- */
 
 @media (max-width: 1080px) {
@@ -753,6 +941,15 @@ body {
 @media (max-width: 820px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .checkout__grid,
+  .admin__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .form__row {
+    grid-template-columns: 1fr;
   }
 
   .product__grid {

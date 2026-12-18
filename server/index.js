@@ -1,13 +1,21 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { query } from './db.js';
+import { ApiError } from './errors.js';
+import { productsRouter } from './routes/products.js';
+import { authRouter } from './routes/auth.js';
+import { ordersRouter } from './routes/orders.js';
+import { paymentsRouter } from './routes/payments.js';
+import { adminRouter } from './routes/admin.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -18,17 +26,24 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-app.get('/api/products', async (req, res) => {
-  try {
-    const { rows } = await query('SELECT * FROM products ORDER BY id');
-    res.json(rows);
-  } catch (err) {
-    res.status(500).json({ error: 'Ошибка базы данных' });
-  }
-});
+app.use('/api/products', productsRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/orders', ordersRouter);
+app.use('/api/payments', paymentsRouter);
+app.use('/api/admin', adminRouter);
 
 app.use((req, res) => {
-  res.status(404).json({ error: 'Not found' });
+  res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Маршрут не найден' } });
+});
+
+app.use((err, req, res, next) => {
+  if (err instanceof ApiError) {
+    return res.status(err.status).json({
+      error: { code: err.code, message: err.message, ...(err.fields ? { fields: err.fields } : {}) },
+    });
+  }
+  console.error('Ошибка сервера:', err);
+  res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Внутренняя ошибка сервера' } });
 });
 
 app.listen(PORT, () => {

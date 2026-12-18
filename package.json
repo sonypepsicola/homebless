@@ -1,13 +1,16 @@
 {
   "name": "homebless-site",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Сайт бренда одежды homebless: React (client) + Express (server)",
+  "description": "Сайт бренда одежды homebless: React (client) + Express (server) + PostgreSQL",
   "scripts": {
     "dev": "concurrently -n client,server \"npm run dev --prefix client\" \"npm run dev --prefix server\"",
     "dev:client": "npm run dev --prefix client",
     "dev:server": "npm run dev --prefix server",
-    "install:all": "npm install && npm install --prefix client && npm install --prefix server"
+    "install:all": "npm install && npm install --prefix client && npm install --prefix server",
+    "db:migrate": "/Applications/Postgres.app/Contents/Versions/latest/bin/psql -d homebless -f server/schema.sql",
+    "db:seed": "npm run seed --prefix server",
+    "test:integration": "node server/smoke.test.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
